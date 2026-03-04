@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN" monitorInterval="30">
+
+	<Properties>
+
+		<property name="LOG_HOME">./applogs</property>
+		<property name="SERVICE_NAME">${bundle:bootstrap:spring.application.name}</property>
+		<property name="SEPARATOR">|</property>
+
+		<Property name="LOG_PATTERN">%d{"yyyy-MM-dd'T'HH:mm:ss.SSS"} [%thread] %-5level ${SERVICE_NAME} %msg %n</Property>
+	</Properties>
+
+
+	<Appenders>
+
+		<RollingRandomAccessFile name="APP"
+			fileName="${LOG_HOME}/${SERVICE_NAME}_app_log.log"
+			filePattern="${LOG_HOME}/archived/${SERVICE_NAME}_app_log.%d{yyyy-MM-dd}.%i.log">
+			<LevelRangeFilter minLevel="DEBUG" maxLevel="DEBUG"
+				onMatch="ACCEPT" onMismatch="DENY" />
+			<PatternLayout pattern="${LOG_PATTERN}" />
+			<Policies>
+				<SizeBasedTriggeringPolicy size="19500KB" />
+			</Policies>
+			<DefaultRolloverStrategy max="10" />
+		</RollingRandomAccessFile>
+
+
+
+		<RollingRandomAccessFile name="EXC"
+			fileName="${LOG_HOME}/${SERVICE_NAME}_exc_log.log"
+			filePattern="${LOG_HOME}/archived/${SERVICE_NAME}_exe_log.%d{yyyy-MM-dd}.%i.log">
+			<LevelRangeFilter minLevel="ERROR" maxLevel="ERROR"
+				onMatch="ACCEPT" onMismatch="DENY" />
+			<PatternLayout pattern="${LOG_PATTERN}" />
+			<Policies>
+				<SizeBasedTriggeringPolicy size="19500KB" />
+			</Policies>
+			<DefaultRolloverStrategy max="10" />
+		</RollingRandomAccessFile>
+
+		<RollingRandomAccessFile name="ROOTLOG"
+			fileName="${LOG_HOME}/${SERVICE_NAME}_root_log.log"
+			filePattern="${LOG_HOME}/archived/${SERVICE_NAME}_root_log.%d{yyyy-MM-dd}.%i.log">
+			<LevelRangeFilter minLevel="INFO" maxLevel="INFO"
+				onMatch="ACCEPT" onMismatch="DENY" />
+			<PatternLayout pattern="${LOG_PATTERN}" />
+			<Policies>
+				<SizeBasedTriggeringPolicy size="19500KB" />
+			</Policies>
+			<DefaultRolloverStrategy max="10" />
+		</RollingRandomAccessFile>
+
+		<RollingRandomAccessFile name="SPAN"
+			fileName="${LOG_HOME}/${SERVICE_NAME}_span_log.log"
+			filePattern="${LOG_HOME}/${SERVICE_NAME}_span_log.%d{yyyy-MM-dd}.%i.log">
+			<LevelRangeFilter minLevel="INFO" maxLevel="INFO"
+				onMatch="ACCEPT" onMismatch="DENY" />
+			<PatternLayout pattern="%m%n" />
+			<Policies>
+				<SizeBasedTriggeringPolicy size="19500KB" />
+			</Policies>
+			<DefaultRolloverStrategy max="10" />
+		</RollingRandomAccessFile>
+
+	</Appenders>
+
+	<Loggers>
+		<AsyncLogger name="Service_Application" additivity="false"
+			level="debug">
+			<AppenderRef ref="APP" />
+		</AsyncLogger>
+
+		<AsyncLogger name="Service_Exception" additivity="false"
+			level="ERROR">
+			<AppenderRef ref="EXC" />
+		</AsyncLogger>
+
+		<AsyncLogger name="DISTRIBUTED_TRACE" additivity="false">
+			<AppenderRef ref="SPAN" />
+		</AsyncLogger>
+
+		<AsyncRoot level="info">
+			<AppenderRef ref="ROOTLOG" />
+            <AppenderRef ref="EXC" level="error" />
+		</AsyncRoot>
+
+	</Loggers>
+
+
+</Configuration>
